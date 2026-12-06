@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ASKLY – Your Documents. Your Answers. Instantly.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem("askly-theme") || "light";
+    </script>
+  </head>
+  <body>
+    <div id="home-view" class="view active">
+      <header class="nav">
+        <a class="brand" href="#"
+          ><i data-lucide="file-search"></i><span>ASKLY</span></a>
+        <nav class="nav-links">
+          <button class="icon-btn theme-toggle" aria-label="Toggle theme">
+            <i data-lucide="moon"></i><i data-lucide="sun"></i>
+          </button>
+          <div class="nav-auth" id="auth-out">
+            <button class="btn primary" data-auth="signin">Sign in</button>
+          </div>
+          <div class="nav-auth" id="auth-in" hidden>
+            <span class="muted" id="user-email"></span>
+            <button class="btn" id="sign-out">Sign out</button>
+          </div>
+        </nav>
+      </header>
+
+      <main class="hero dotgrid">
+        <h1>Understand Your Documents Smarter.</h1>
+        <p class="lead">
+          Upload a PDF, ask questions, and get summaries and key notes based on
+          what the document actually says.
+        </p>
+        <button class="btn primary" data-action="start">Get Started</button>
+      </main>
+
+      <footer class="footer">
+        <div>
+          <strong>ASKLY</strong>
+          <p class="muted">An AI assistant that answers from your PDF.</p>
+        </div>
+        <p class="muted">© 2026 ASKLY</p>
+      </footer>
+
+      <button class="fab" id="help-fab" aria-label="About ASKLY and features">
+        <i data-lucide="info"></i>
+      </button>
+    </div>
+
+    <div id="app-view" class="view">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" data-nav="home"
+          ><i data-lucide="file-search"></i><span>ASKLY</span></a>
+        <nav class="side-nav">
+          <button data-nav="home"><i data-lucide="home"></i>Home</button>
+          <button data-nav="chat">
+            <i data-lucide="message-square"></i>Chat with PDF
+          </button>
+          <button data-nav="summary">
+            <i data-lucide="list-checks"></i>Summary &amp; Notes
+          </button>
+        </nav>
+        <div class="doc-card" id="doc-card" hidden>
+          <i data-lucide="file-text"></i>
+          <div>
+            <p class="doc-name" id="doc-name"></p>
+            <p class="muted" id="doc-meta"></p>
+          </div>
+          <div class="doc-actions">
+            <button class="btn small" data-browse>Replace</button>
+            <button class="btn small" id="remove-doc">Remove</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <button
+            class="icon-btn menu-btn"
+            id="menu-btn"
+            aria-label="Open menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <h2 id="section-title">Upload</h2>
+          <button class="icon-btn theme-toggle" aria-label="Toggle theme">
+            <i data-lucide="moon"></i><i data-lucide="sun"></i>
+          </button>
+        </header>
+
+        <section class="workspace dotgrid" data-section="upload">
+          <div class="dropzone large" data-dropzone tabindex="0">
+            <i data-lucide="file-up"></i>
+            <p><strong>Drag and drop a PDF here</strong></p>
+            <p class="muted">or choose a file. PDF only, up to 20 MB.</p>
+            <button class="btn primary" type="button" data-browse>
+              Browse files
+            </button>
+          </div>
+          <div class="progress" id="progress" hidden>
+            <p id="progress-label">Reading file…</p>
+            <div class="bar"><span id="progress-fill"></span></div>
+          </div>
+          <p class="error" id="upload-error" role="alert" hidden></p>
+        </section>
+
+        <section class="workspace chat" data-section="chat" hidden>
+          <div class="messages" id="messages">
+            <div class="suggestions" id="suggestions">
+              <button class="chip">What is this document about?</button>
+              <button class="chip">Summarize the main topic.</button>
+              <button class="chip">Explain the important concepts.</button>
+              <button class="chip">What are the key findings?</button>
+              <button class="chip">
+                Find specific information in this document.
+              </button>
+            </div>
+          </div>
+          <div class="composer">
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="Ask a question about your document"
+            ></textarea>
+            <button class="btn primary" id="send-btn" aria-label="Send message">
+              <i data-lucide="send"></i>
+            </button>
+          </div>
+          <p class="error" id="chat-error" role="alert" hidden></p>
+        </section>
+
+        <section class="workspace summary" data-section="summary" hidden>
+          <div class="panel card">
+            <div class="panel-head">
+              <h3>Summary</h3>
+              <div class="seg" id="length-seg">
+                <button class="active" data-length="short">Short</button>
+                <button data-length="medium">Medium</button>
+                <button data-length="detailed">Detailed</button>
+              </div>
+              <button class="btn primary small" id="gen-summary">
+                Generate
+              </button>
+            </div>
+            <div class="output" id="summary-out">
+              <p class="muted">Choose a length and select Generate.</p>
+            </div>
+            <button class="btn small" data-copy="summary-out">
+              <i data-lucide="copy"></i>Copy
+            </button>
+          </div>
+          <div class="panel card">
+            <div class="panel-head">
+              <h3>Important notes</h3>
+              <button class="btn primary small" id="gen-notes">Generate</button>
+            </div>
+            <div class="output" id="notes-out">
+              <p class="muted">Select Generate to extract key points.</p>
+            </div>
+            <button class="btn small" data-copy="notes-out">
+              <i data-lucide="copy"></i>Copy
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <dialog id="info-dialog">
+      <button class="icon-btn close" data-close aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+      <h3>About ASKLY</h3>
+      <p class="muted">
+        ASKLY is an AI assistant for PDF documents. It answers only from what
+        your document says and points to the page each answer came from. Your
+        document stays in temporary memory and is deleted after two hours.
+      </p>
+      <ul class="info-list">
+        <li>
+          <i data-lucide="file-text"></i>
+          <div>
+            <h4>Upload and read</h4>
+            <p class="muted">
+              Drop in a PDF and ASKLY reads its text page by page.
+            </p>
+          </div>
+        </li>
+        <li>
+          <i data-lucide="message-square"></i>
+          <div>
+            <h4>Chat with your PDF</h4>
+            <p class="muted">
+              Ask questions and follow up. Answers point to the page they came
+              from.
+            </p>
+          </div>
+        </li>
+        <li>
+          <i data-lucide="list-checks"></i>
+          <div>
+            <h4>Summary and notes</h4>
+            <p class="muted">
+              Get a short, medium or detailed summary and organized key notes.
+            </p>
+          </div>
+        </li>
+      </ul>
+    </dialog>
+
+    <dialog id="auth-dialog">
+      <button class="icon-btn close" data-close aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+      <h3 id="auth-title">Sign in to ASKLY</h3>
+      <div class="seg" id="auth-tabs">
+        <button data-mode="signin" class="active">Sign in</button
+        ><button data-mode="signup">Sign up</button>
+      </div>
+      <form id="auth-form" class="auth-form">
+        <label
+          >Email<input
+            type="email"
+            id="auth-email"
+            autocomplete="email"
+            required
+        /></label>
+        <label
+          >Password<input
+            type="password"
+            id="auth-password"
+            minlength="6"
+            required
+        /></label>
+        <p class="error" id="auth-error" role="alert" hidden></p>
+        <button class="btn primary" id="auth-submit" type="submit">
+          Sign in
+        </button>
+      </form>
+    </dialog>
+
+    <input type="file" id="file-input" accept="application/pdf,.pdf" hidden />
+    <script src="config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
